@@ -24,6 +24,30 @@
           "value": "该猜想询问 h 向量非负的单纯偏序集所满足的实根性结果能否推广至任意分次单纯偏序集，并要求普通及对偶 Chow 多项式的根都与增广 Chow 多项式的根交错。"
         }
       },
+      "review": {
+        "boundary_cases": "At rank zero the isolated-set sums give 1 and 1+x. For every rank the empty flag set supplies the leading coefficient, and isolation ensures the natural exponents agree with the displayed nonnegative exponents. Repeated roots are included via weak inequalities.",
+        "correspondence": {
+          "conclusion": "For every admissible poset, the ordinary, dual and augmented polynomials are real-rooted. The two augmented polynomials agree, and each ordinary or dual polynomial interlaces the common augmented polynomial.",
+          "correspondence": "Intrinsic height gives rank, WithTop supplies the new greatest element, and integer flag polynomials are mapped to real coefficients. Real-rootedness tests all complex zeros. Real factorizations record multiplicity and place each smaller-degree root between adjacent roots of the higher-degree polynomial.",
+          "definitions": "Page 1 defines the rank-selected chain counts, flag h-vector and isolated-set sums (1.1)–(1.2). Pages 2 and 8 give dual rank reversal. Section 2 on page 4 specifies weak alternating root order.",
+          "hypotheses": "The finite poset has a least element, and every maximal lower interval is Boolean of a common rank. The conjecture drops the ordinary h-vector restriction from Theorems 1.1 and 1.2.",
+          "reviewer": "site-review-9Jyi4cmOZp8uKx-l7RKMyaBK54TlHbqEbZ3VyGdSqqI",
+          "scope": "The target is the full conjunction posed by Hoster and Stump. The later TrureTuring counterexample falsifies the ordinary real-rootedness conjunct and thereby the conjecture as a whole.",
+          "source_statement": "The first sentence of Conjecture 1.5 on page 3 gives three real-rootedness claims. Its second sentence gives the equality of the augmented polynomials and the two interlacings."
+        },
+        "dependencies": "Target.lean imports Mathlib for finite orders, chains, polynomials and complex numbers. The frozen proposition uses the literal flag formulas. TrureTuring is referenced by the separate disproof candidate.",
+        "domains": "Fintype, DecidableEq, PartialOrder and OrderBot represent a finite partial order with a least element. The common rank is natural, flag counts are natural and taken to integers for inclusion–exclusion, and the root tests use real polynomials and complex zeros.",
+        "evidence": {
+          "audit_sha256": "4ccc382d9f90f0e16c7373181d3d3d00fd33b1235550dfc0292e8f807b2c0a4a",
+          "owner_pull_request": 1,
+          "proposal_sha256": "66f6c3f03a4fbab6770a49f011e3eec384964def6dc614080745070c6483ad9f"
+        },
+        "nonvacuity": "The one-element poset at rank zero and the paper’s rank-two uniform-matroid example realize the hypotheses. The fixed upstream rank-four witness realizes the unrestricted class used by the conjecture.",
+        "preparer": "site-publication-4e8c01c6d35c123fdb0da07e97de67d65d1d7592",
+        "reviewer": "site-review-9Jyi4cmOZp8uKx-l7RKMyaBK54TlHbqEbZ3VyGdSqqI",
+        "source_sha256": "3acaed4807da929186161db6585690dcc3f3750884897790d919ed11d936cbfc",
+        "target_digest": "197cbe63a6a4e374f8489ab2efe33cec0af259f8b98a37fe55d70edc45cd8d52"
+      },
       "source": {
         "authors": [
           "Elena Hoster",
@@ -35,7 +59,7 @@
         "revision": "4e8c01c6d35c123fdb0da07e97de67d65d1d7592",
         "sha256": "3acaed4807da929186161db6585690dcc3f3750884897790d919ed11d936cbfc"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "197cbe63a6a4e374f8489ab2efe33cec0af259f8b98a37fe55d70edc45cd8d52"
     }
   }

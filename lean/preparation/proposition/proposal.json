@@ -1,0 +1,136 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $P$ be any finite partially ordered set with a least element $\\hat 0$ such that, for some $n\\ge 0$, every maximal element $m$ has lower interval $[\\hat 0,m]$ isomorphic as a poset to the Boolean lattice of subsets of an $n$-element set. Thus $P$ is a graded simplicial poset of rank $n$. Let $\\widehat P$ be obtained from $P$ by adjoining a new greatest element $\\hat 1$, of rank $n+1$, and write $\\widehat P^*$ for its order dual. No nonnegativity hypothesis on the ordinary $h$-vector of $P$ is imposed.",
+      "id": "finite-graded-simplicial-poset",
+      "lean_fragment": "noncomputable def HosterStumpChow.rank {P : Type} [PartialOrder P] (x : P) : ℕ :=\n  (Order.height x).toNat\n\ndef HosterStumpChow.simplicial (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Prop :=\n  ∀ m : P, IsMax m → Nonempty (Set.Iic m ≃o Finset (Fin n))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $Q=\\widehat P$ or $Q=\\widehat P^*$ and $T\\subseteq\\{1,\\ldots,n\\}$, let $\\alpha_Q(T)$ count maximal chains in the rank-selected subposet retaining the elements of ranks in $T$ and the least and greatest elements. Define its flag $h$-vector by",
+      "id": "rank-selected-maximal-chains",
+      "lean_fragment": "noncomputable def HosterStumpChow.alpha (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) (T : Finset ℕ) : ℕ := by\n  classical\n  let Q := {x : WithTop P // x = ⊥ ∨ x = ⊤ ∨\n    WithTop.recTopCoe (n + 1) HosterStumpChow.rank x ∈ T}\n  exact ((Finset.univ : Finset Q).powerset.filter\n    (fun C : Finset Q => IsMaxChain (· ≤ ·) (C : Set Q))).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\\beta_Q(S)=\\sum_{T\\subseteq S}(-1)^{|S\\setminus T|}\\alpha_Q(T).$$",
+      "id": "flag-h-inclusion-exclusion",
+      "lean_fragment": "noncomputable def HosterStumpChow.beta (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) (S : Finset ℕ) : ℤ := by\n  classical\n  exact ∑ T ∈ S.powerset, (-1 : ℤ) ^ (S \\ T).card *\n    (HosterStumpChow.alpha P n T : ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In particular, $\\beta_{\\widehat P^*}(S)=\\beta_{\\widehat P}(\\{n+1-s:s\\in S\\})$.",
+      "id": "dual-rank-reversal",
+      "lean_fragment": "noncomputable def HosterStumpChow.betaDual (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) (S : Finset ℕ) : ℤ :=\n  HosterStumpChow.beta P n (S.image (fun s => n + 1 - s))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A set $S$ of integers is isolated if $i\\in S$ implies $i+1\\notin S$.",
+      "id": "isolated-sets",
+      "lean_fragment": "def HosterStumpChow.isolated (S : Finset ℕ) : Prop :=\n  ∀ i ∈ S, i + 1 ∉ S\n\nprivate instance hosterStumpIsolatedDecidable (S : Finset ℕ) :\n    Decidable (HosterStumpChow.isolated S) :=\n  inferInstanceAs (Decidable (∀ i ∈ S, i + 1 ∉ S))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$H_Q(x)=\\sum_{\\substack{S\\subseteq\\{2,\\ldots,n\\}\\\\ S\\,\\text{isolated}}}\\beta_Q(S)x^{|S|}(1+x)^{n-2|S|},$$",
+      "id": "chow-polynomials",
+      "lean_fragment": "noncomputable def HosterStumpChow.H (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 2 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.beta P n S) * X ^ S.card * (1 + X) ^ (n - 2 * S.card)\n\nnoncomputable def HosterStumpChow.betaDual (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) (S : Finset ℕ) : ℤ :=\n  HosterStumpChow.beta P n (S.image (fun s => n + 1 - s))\n\nnoncomputable def HosterStumpChow.Hdual (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 2 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.betaDual P n S) * X ^ S.card * (1 + X) ^ (n - 2 * S.card)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$H_Q^{\\mathrm{aug}}(x)=\\sum_{\\substack{S\\subseteq\\{1,\\ldots,n\\}\\\\ S\\,\\text{isolated}}}\\beta_Q(S)x^{|S|}(1+x)^{n+1-2|S|}.$$",
+      "id": "augmented-chow-polynomials",
+      "lean_fragment": "noncomputable def HosterStumpChow.Haug (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 1 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.beta P n S) * X ^ S.card * (1 + X) ^ (n + 1 - 2 * S.card)\n\nnoncomputable def HosterStumpChow.HaugDual (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 1 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.betaDual P n S) * X ^ S.card * (1 + X) ^ (n + 1 - 2 * S.card)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Conjecture 1.5 asserts that for every such $P$, the polynomials $H_{\\widehat P}$, $H_{\\widehat P^*}$ and $H_{\\widehat P}^{\\mathrm{aug}}$ are real-rooted.",
+      "id": "three-real-rootedness-assertions",
+      "lean_fragment": "  ∀ (P : Type) [Fintype P] [DecidableEq P] [PartialOrder P] [OrderBot P] (n : ℕ),\n    HosterStumpChow.simplicial P n →\n      let h := (HosterStumpChow.H P n).map (Int.castRingHom ℝ)\n      let hd := (HosterStumpChow.Hdual P n).map (Int.castRingHom ℝ)\n      let ha := (HosterStumpChow.Haug P n).map (Int.castRingHom ℝ)\n      let had := (HosterStumpChow.HaugDual P n).map (Int.castRingHom ℝ)\n      HosterStumpChow.realRooted h ∧\n      HosterStumpChow.realRooted hd ∧\n      HosterStumpChow.realRooted ha ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Moreover, both $H_{\\widehat P}$ and $H_{\\widehat P^*}$ interlace the common augmented polynomial $H_{\\widehat P}^{\\mathrm{aug}}=H_{\\widehat P^*}^{\\mathrm{aug}}$.",
+      "id": "augmented-equality",
+      "lean_fragment": "      let ha := (HosterStumpChow.Haug P n).map (Int.castRingHom ℝ)\n      let had := (HosterStumpChow.HaugDual P n).map (Int.castRingHom ℝ)\n      HosterStumpChow.realRooted h ∧\n      HosterStumpChow.realRooted hd ∧\n      HosterStumpChow.realRooted ha ∧\n      ha = had ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Moreover, both $H_{\\widehat P}$ and $H_{\\widehat P^*}$ interlace the common augmented polynomial $H_{\\widehat P}^{\\mathrm{aug}}=H_{\\widehat P^*}^{\\mathrm{aug}}$.",
+      "id": "two-interlacing-assertions",
+      "lean_fragment": "      HosterStumpChow.realRooted ha ∧\n      ha = had ∧\n      HosterStumpChow.interlaces n h ha ∧\n      HosterStumpChow.interlaces n hd ha",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Real-rooted means that every complex zero is real. For the monic polynomials of degrees $n$ and $n+1$ here, interlacing means that their real roots, listed in weakly decreasing order with multiplicities as $a_1,\\ldots,a_n$ and $b_1,\\ldots,b_{n+1}$, satisfy $b_i\\ge a_i\\ge b_{i+1}$ for all $1\\le i\\le n$.",
+      "id": "weak-alternating-root-order",
+      "lean_fragment": "def HosterStumpChow.interlaces (n : ℕ) (f g : Polynomial ℝ) : Prop :=\n  ∃ (a : Fin n → ℝ) (b : Fin (n + 1) → ℝ),\n    Antitone a ∧ Antitone b ∧\n    f = (∏ i : Fin n, (X - C (a i))) ∧\n    g = (∏ i : Fin (n + 1), (X - C (b i))) ∧\n    ∀ i : Fin n, b i.castSucc ≥ a i ∧ a i ≥ b i.succ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4e8c01c6d35c123fdb0da07e97de67d65d1d7592",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target records the three real-rootedness assertions, equality of the augmented polynomials, and both interlacings for every finite graded simplicial poset in the source class.",
+      "credit": "Elena Hoster and Christian Stump posed Conjecture 1.5 in arXiv:2508.15538v1. TrureTuring supplied the later formal counterexample to ordinary Chow real-rootedness at revision 60e05b8f00446405fcf3d4251896a4c004852ef7.",
+      "motivation": "Hoster and Stump ask how far the real-rootedness and interlacing phenomena extend once the nonnegative h-vector hypothesis of their theorems is removed.",
+      "statement": "For $Q=\\widehat P$ or $Q=\\widehat P^*$ and $T\\subseteq\\{1,\\ldots,n\\}$, let $\\alpha_Q(T)$ count maximal chains in the rank-selected subposet retaining the elements of ranks in $T$ and the least and greatest elements. Define its flag $h$-vector by\n\n$$\\beta_Q(S)=\\sum_{T\\subseteq S}(-1)^{|S\\setminus T|}\\alpha_Q(T).$$\n\nIn particular, $\\beta_{\\widehat P^*}(S)=\\beta_{\\widehat P}(\\{n+1-s:s\\in S\\})$. A set $S$ of integers is isolated if $i\\in S$ implies $i+1\\notin S$. Define the Chow and augmented Chow polynomials by\n\n$$H_Q(x)=\\sum_{\\substack{S\\subseteq\\{2,\\ldots,n\\}\\\\ S\\,\\text{isolated}}}\\beta_Q(S)x^{|S|}(1+x)^{n-2|S|},$$\n\n$$H_Q^{\\mathrm{aug}}(x)=\\sum_{\\substack{S\\subseteq\\{1,\\ldots,n\\}\\\\ S\\,\\text{isolated}}}\\beta_Q(S)x^{|S|}(1+x)^{n+1-2|S|}.$$\n\nConjecture 1.5 asserts that for every such $P$, the polynomials $H_{\\widehat P}$, $H_{\\widehat P^*}$ and $H_{\\widehat P}^{\\mathrm{aug}}$ are real-rooted. Moreover, both $H_{\\widehat P}$ and $H_{\\widehat P^*}$ interlace the common augmented polynomial $H_{\\widehat P}^{\\mathrm{aug}}=H_{\\widehat P^*}^{\\mathrm{aug}}$.\n\nReal-rooted means that every complex zero is real. For the monic polynomials of degrees $n$ and $n+1$ here, interlacing means that their real roots, listed in weakly decreasing order with multiplicities as $a_1,\\ldots,a_n$ and $b_1,\\ldots,b_{n+1}$, satisfy $b_i\\ge a_i\\ge b_{i+1}$ for all $1\\le i\\le n$. Prove or disprove the entire assertion.",
+      "title": "Hoster–Stump Conjecture 1.5 on Chow polynomials of simplicial posets"
+    },
+    "zh": {
+      "contribution": "Lean 目标保留相同的偏序集范围、三项实根性、两个增广多项式相等及普通和对偶 Chow 多项式分别与增广多项式交错的结论。",
+      "credit": "猜想 1.5 由 Elena Hoster 和 Christian Stump 在 arXiv:2508.15538v1 提出。TrureTuring 在固定提交 60e05b8f00446405fcf3d4251896a4c004852ef7 给出了普通 Chow 多项式实根性的形式化反例。",
+      "motivation": "论文在普通 h 向量各分量非负时证明了实根性和对偶 Chow 多项式的交错性。猜想询问去掉该假设后，三项实根性和两项交错性是否对任意分次单纯偏序集成立。",
+      "statement": "对 $Q=\\widehat P$ 或 $Q=\\widehat P^*$ 及 $T\\subseteq\\{1,\\ldots,n\\}$，记 $\\alpha_Q(T)$ 为秩选择子偏序集中的极大链数，其中保留秩属于 $T$ 的元素以及最小元和最大元。定义旗标 $h$ 向量\n\n$$\\beta_Q(S)=\\sum_{T\\subseteq S}(-1)^{|S\\setminus T|}\\alpha_Q(T)$$\n\n特别地，$\\beta_{\\widehat P^*}(S)=\\beta_{\\widehat P}(\\{n+1-s:s\\in S\\})$。若整数集合 $S$ 满足 $i\\in S$ 蕴含 $i+1\\notin S$，则称 $S$ 为孤立集合。定义 Chow 多项式与增广 Chow 多项式\n\n$$H_Q(x)=\\sum_{\\substack{S\\subseteq\\{2,\\ldots,n\\}\\\\ S\\,\\text{isolated}}}\\beta_Q(S)x^{|S|}(1+x)^{n-2|S|}$$\n\n$$H_Q^{\\mathrm{aug}}(x)=\\sum_{\\substack{S\\subseteq\\{1,\\ldots,n\\}\\\\ S\\,\\text{isolated}}}\\beta_Q(S)x^{|S|}(1+x)^{n+1-2|S|}$$\n\n其中求和仅遍历孤立集合。猜想 1.5 断言，对每个这样的 $P$，$H_{\\widehat P}$、$H_{\\widehat P^*}$ 及 $H_{\\widehat P}^{\\mathrm{aug}}$ 的所有根均为实数。此外，$H_{\\widehat P}$ 和 $H_{\\widehat P^*}$ 的根均与共同的增广多项式 $H_{\\widehat P}^{\\mathrm{aug}}=H_{\\widehat P^*}^{\\mathrm{aug}}$ 的根交错。\n\n实根性指每个复零点均为实数。此处次数分别为 $n$、$n+1$ 的首一多项式具有交错根，是指将其所有实根按重数、非增顺序分别列为 $a_1,\\ldots,a_n$ 与 $b_1,\\ldots,b_{n+1}$ 后，对所有 $1\\le i\\le n$ 均有 $b_i\\ge a_i\\ge b_{i+1}$。证明或否证整个断言。",
+      "title": "Hoster–Stump 关于单纯偏序集 Chow 多项式的猜想 1.5"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-032813-81CB-HosterStumpSimplicialPosetChowConjecture15",
+  "review_scope": {
+    "boundary_cases": "At rank zero the isolated-set sums give 1 and 1+x. For every rank the empty flag set supplies the leading coefficient, and isolation ensures the natural exponents agree with the displayed nonnegative exponents. Repeated roots are included via weak inequalities.",
+    "correspondence": {
+      "conclusion": "For every admissible poset, the ordinary, dual and augmented polynomials are real-rooted. The two augmented polynomials agree, and each ordinary or dual polynomial interlaces the common augmented polynomial.",
+      "correspondence": "Intrinsic height gives rank, WithTop supplies the new greatest element, and integer flag polynomials are mapped to real coefficients. Real-rootedness tests all complex zeros. Real factorizations record multiplicity and place each smaller-degree root between adjacent roots of the higher-degree polynomial.",
+      "definitions": "Page 1 defines the rank-selected chain counts, flag h-vector and isolated-set sums (1.1)–(1.2). Pages 2 and 8 give dual rank reversal. Section 2 on page 4 specifies weak alternating root order.",
+      "hypotheses": "The finite poset has a least element, and every maximal lower interval is Boolean of a common rank. The conjecture drops the ordinary h-vector restriction from Theorems 1.1 and 1.2.",
+      "reviewer": "site-review-9Jyi4cmOZp8uKx-l7RKMyaBK54TlHbqEbZ3VyGdSqqI",
+      "scope": "The target is the full conjunction posed by Hoster and Stump. The later TrureTuring counterexample falsifies the ordinary real-rootedness conjunct and thereby the conjecture as a whole.",
+      "source_statement": "The first sentence of Conjecture 1.5 on page 3 gives three real-rootedness claims. Its second sentence gives the equality of the augmented polynomials and the two interlacings."
+    },
+    "dependencies": "Target.lean imports Mathlib for finite orders, chains, polynomials and complex numbers. The frozen proposition uses the literal flag formulas. TrureTuring is referenced by the separate disproof candidate.",
+    "domains": "Fintype, DecidableEq, PartialOrder and OrderBot represent a finite partial order with a least element. The common rank is natural, flag counts are natural and taken to integers for inclusion–exclusion, and the root tests use real polynomials and complex zeros.",
+    "nonvacuity": "The one-element poset at rank zero and the paper’s rank-two uniform-matroid example realize the hypotheses. The fixed upstream rank-four witness realizes the unrestricted class used by the conjecture.",
+    "preparer": "site-publication-4e8c01c6d35c123fdb0da07e97de67d65d1d7592",
+    "reviewer": "site-review-9Jyi4cmOZp8uKx-l7RKMyaBK54TlHbqEbZ3VyGdSqqI",
+    "source_sha256": "3acaed4807da929186161db6585690dcc3f3750884897790d919ed11d936cbfc",
+    "target_digest": "197cbe63a6a4e374f8489ab2efe33cec0af259f8b98a37fe55d70edc45cd8d52"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Elena Hoster",
+      "Christian Stump"
+    ],
+    "locator": "§1, Conjecture 1.5, p. 3 (PDF p. 3). Definitions in §1, p. 1, equations (1.1)–(1.2) and the flag h-vector formula. Interlacing in §2, p. 4. Dual rank reversal on pp. 2 and 8.",
+    "path": "README.md",
+    "prior_credit": "Hoster and Stump posed Conjecture 1.5 in the 21 August 2025 preprint. Their Theorems 1.1 and 1.2 establish real-rootedness and dual Chow versus augmented Chow interlacing under a nonnegative h-vector hypothesis. The fixed TrureTuring theorem refutes the unconditional ordinary Chow assertion using the face poset of two tetrahedra sharing a vertex. Its conclusion logically refutes the entire conjecture.",
+    "revision": "4e8c01c6d35c123fdb0da07e97de67d65d1d7592",
+    "sha256": "3acaed4807da929186161db6585690dcc3f3750884897790d919ed11d936cbfc"
+  },
+  "source_digest": "3acaed4807da929186161db6585690dcc3f3750884897790d919ed11d936cbfc",
+  "sources": {
+    "README.md": {
+      "sha256": "3acaed4807da929186161db6585690dcc3f3750884897790d919ed11d936cbfc"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Finset Polynomial\n\nnoncomputable def HosterStumpChow.rank {P : Type} [PartialOrder P] (x : P) : ℕ :=\n  (Order.height x).toNat\n\ndef HosterStumpChow.simplicial (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Prop :=\n  ∀ m : P, IsMax m → Nonempty (Set.Iic m ≃o Finset (Fin n))\n\nnoncomputable def HosterStumpChow.alpha (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) (T : Finset ℕ) : ℕ := by\n  classical\n  let Q := {x : WithTop P // x = ⊥ ∨ x = ⊤ ∨\n    WithTop.recTopCoe (n + 1) HosterStumpChow.rank x ∈ T}\n  exact ((Finset.univ : Finset Q).powerset.filter\n    (fun C : Finset Q => IsMaxChain (· ≤ ·) (C : Set Q))).card\n\nnoncomputable def HosterStumpChow.beta (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) (S : Finset ℕ) : ℤ := by\n  classical\n  exact ∑ T ∈ S.powerset, (-1 : ℤ) ^ (S \\ T).card *\n    (HosterStumpChow.alpha P n T : ℤ)\n\ndef HosterStumpChow.isolated (S : Finset ℕ) : Prop :=\n  ∀ i ∈ S, i + 1 ∉ S\n\nprivate instance hosterStumpIsolatedDecidable (S : Finset ℕ) :\n    Decidable (HosterStumpChow.isolated S) :=\n  inferInstanceAs (Decidable (∀ i ∈ S, i + 1 ∉ S))\n\nnoncomputable def HosterStumpChow.H (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 2 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.beta P n S) * X ^ S.card * (1 + X) ^ (n - 2 * S.card)\n\nnoncomputable def HosterStumpChow.betaDual (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) (S : Finset ℕ) : ℤ :=\n  HosterStumpChow.beta P n (S.image (fun s => n + 1 - s))\n\nnoncomputable def HosterStumpChow.Hdual (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 2 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.betaDual P n S) * X ^ S.card * (1 + X) ^ (n - 2 * S.card)\n\nnoncomputable def HosterStumpChow.Haug (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 1 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.beta P n S) * X ^ S.card * (1 + X) ^ (n + 1 - 2 * S.card)\n\nnoncomputable def HosterStumpChow.HaugDual (P : Type) [Fintype P] [DecidableEq P]\n    [PartialOrder P] [OrderBot P] (n : ℕ) : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (Finset.Icc 1 n).powerset.filter HosterStumpChow.isolated,\n    C (HosterStumpChow.betaDual P n S) * X ^ S.card * (1 + X) ^ (n + 1 - 2 * S.card)\n\ndef HosterStumpChow.realRooted (p : Polynomial ℝ) : Prop :=\n  ∀ z : ℂ, (p.map (algebraMap ℝ ℂ)).eval z = 0 → z.im = 0\n\n/-- Interlacing for monic polynomials of degrees n and n+1,\n    with real zeros listed in decreasing order and repeated by multiplicity. -/\ndef HosterStumpChow.interlaces (n : ℕ) (f g : Polynomial ℝ) : Prop :=\n  ∃ (a : Fin n → ℝ) (b : Fin (n + 1) → ℝ),\n    Antitone a ∧ Antitone b ∧\n    f = (∏ i : Fin n, (X - C (a i))) ∧\n    g = (∏ i : Fin (n + 1), (X - C (b i))) ∧\n    ∀ i : Fin n, b i.castSucc ≥ a i ∧ a i ≥ b i.succ\n\n/-- Hoster and Stump, Conjecture 1.5. -/\nnoncomputable def wishpool_target_prop : Prop :=\n  ∀ (P : Type) [Fintype P] [DecidableEq P] [PartialOrder P] [OrderBot P] (n : ℕ),\n    HosterStumpChow.simplicial P n →\n      let h := (HosterStumpChow.H P n).map (Int.castRingHom ℝ)\n      let hd := (HosterStumpChow.Hdual P n).map (Int.castRingHom ℝ)\n      let ha := (HosterStumpChow.Haug P n).map (Int.castRingHom ℝ)\n      let had := (HosterStumpChow.HaugDual P n).map (Int.castRingHom ℝ)\n      HosterStumpChow.realRooted h ∧\n      HosterStumpChow.realRooted hd ∧\n      HosterStumpChow.realRooted ha ∧\n      ha = had ∧\n      HosterStumpChow.interlaces n h ha ∧\n      HosterStumpChow.interlaces n hd ha\n",
+    "state": "preparing",
+    "target_digest": "197cbe63a6a4e374f8489ab2efe33cec0af259f8b98a37fe55d70edc45cd8d52"
+  },
+  "target_id": "proposition"
+}
